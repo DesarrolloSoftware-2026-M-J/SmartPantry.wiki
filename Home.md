@@ -6,4 +6,4 @@ Esta Wiki documenta las decisiones de diseño del TP3: desde qué objetos existe
 
 Índice
 [Modelo de dominio]()
-[Arquitectura y despliegue]()
+[Arquitectura y despliegue](https://github.com/DesarrolloSoftware-2026-M-J/SmartPantry/wiki/Arquitectura-y-despliegue)
