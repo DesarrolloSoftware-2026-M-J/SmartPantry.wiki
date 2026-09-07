@@ -1,11 +1,11 @@
-**Arquitectura: Monolito en capas basado en ABP Application (Layered)**
+* **Arquitectura: Monolito en capas basado en ABP Application (Layered)**
 Un único backend desplegable, un único repositorio y un pipeline de CI/CD.
 
 * **Separación lógica en 4 capas:**
-> *  **Presentación (Angular):** interfaz de usuario responsive.
-> *  **Aplicación (Application):** coordina los casos de uso expuestos como Application Services.
-> * **Dominio (Domain):** contiene el modelo conceptual, las reglas de negocio y los aggregates.
-> * **Infraestructura (EntityFrameworkCore, HttpApi/Host):** persistencia relacional con EF Core y exposición de la API REST con ASP.NET Core.
+* *  **Presentación (Angular):** interfaz de usuario responsive.
+**  **Aplicación (Application):** coordina los casos de uso expuestos como Application Services.
+** **Dominio (Domain):** contiene el modelo conceptual, las reglas de negocio y los aggregates.
+** **Infraestructura (EntityFrameworkCore, HttpApi/Host):** persistencia relacional con EF Core y exposición de la API REST con ASP.NET Core.
 
 * No se utilizan microservicios ni módulos desplegables de manera independiente.
 * **Ventaja principal:** menor complejidad para desarrollar, probar y desplegar durante la cursada.
