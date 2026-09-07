@@ -84,7 +84,8 @@ classDiagram
     }
     class UserProfileRepository {
         <<Repository>>
-    }´´´
+    }
+```
 
 
 # Invariantes del Dominio
