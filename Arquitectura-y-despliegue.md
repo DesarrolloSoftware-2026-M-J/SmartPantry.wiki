@@ -1,3 +1,4 @@
+# arquitectura adoptada
 * **Arquitectura: Monolito en capas basado en ABP Application (Layered)**
 Un único backend desplegable, un único repositorio y un pipeline de CI/CD.
 
@@ -10,3 +11,31 @@ Un único backend desplegable, un único repositorio y un pipeline de CI/CD.
 * No se utilizan microservicios ni módulos desplegables de manera independiente.
 * **Ventaja principal:** menor complejidad para desarrollar, probar y desplegar durante la cursada.
 * **Riesgo principal:** acoplamiento interno si no se respetan las responsabilidades de cada capa.
+
+# Diagrama UML de componentes 
+
+```mermaid
+classDiagram
+flowchart TD
+    %% Componentes de Presentación
+    UI[Angular]
+    
+    %% Componentes del Backend (ABP Layered)
+    API[HttpApi / Host]
+    APP[Application]
+    DOM[Domain]
+    EF[EntityFrameworkCore]
+    
+    %% Infraestructura Externa y Base de Datos
+    DB[(Base de Datos SQL Server)]
+    OFF[Open Food Facts API v3]
+
+    %% Relaciones y dependencias
+    UI -->|Peticiones HTTPS| API
+    API -->|Delega casos de uso a| APP
+    API -.->|Configura dependencias de| EF
+    APP -->|Usa reglas e interfaces de| DOM
+    APP -->|Consulta datos| OFF
+    EF -->|Implementa repositorios de| DOM
+    EF -->|Lee y Escribe en| DB
+´´´
