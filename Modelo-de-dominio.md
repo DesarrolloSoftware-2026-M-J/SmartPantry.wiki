@@ -6,6 +6,8 @@
 5. Configurar preferencias alimentarias (alérgenos/ingredientes a vigilar).
 6. Registrar nota privada sobre un ítem de la despensa.
 
+# Diagrama UML de clases conceptual 
+
 ```mermaid
 classDiagram
 
