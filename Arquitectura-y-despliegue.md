@@ -15,7 +15,6 @@ Un único backend desplegable, un único repositorio y un pipeline de CI/CD.
 # Diagrama UML de componentes 
 
 ```mermaid
-classDiagram
 flowchart TD
     %% Componentes de Presentación
     UI[Angular]
@@ -38,4 +37,4 @@ flowchart TD
     APP -->|Consulta datos| OFF
     EF -->|Implementa repositorios de| DOM
     EF -->|Lee y Escribe en| DB
-´´´
+```
