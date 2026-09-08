@@ -1,4 +1,4 @@
-# arquitectura adoptada
+# Arquitectura adoptada
 * **Arquitectura: Monolito en capas basado en ABP Application (Layered)**
 Un único backend desplegable, un único repositorio y un pipeline de CI/CD.
 
@@ -38,3 +38,27 @@ flowchart TD
     EF -->|Implementa repositorios de| DOM
     EF -->|Lee y Escribe en| DB
 ```
+
+# Diagrama UML de despliegue conceptual
+
+mermaid
+flowchart LR
+    subgraph Cliente
+        A[Dispositivo/Navegador<br/>Angular]
+    end
+
+    subgraph Servidor
+        B[Servidor de Aplicación<br/>ASP.NET Core + ABP]
+    end
+
+    subgraph Persistencia
+        C[Servidor de Base de Datos<br/>SQL Server]
+    end
+
+    subgraph Externo
+        D[Open Food Facts API v3]
+    end
+
+    A -->|HTTPS| B
+    B -->|TCP/IP| C
+    B -->|HTTPS| D
