@@ -41,7 +41,7 @@ flowchart TD
 
 # Diagrama UML de despliegue conceptual
 
-mermaid
+```mermaid
 flowchart LR
     subgraph Cliente
         A[Dispositivo/Navegador<br/>Angular]
@@ -62,3 +62,4 @@ flowchart LR
     A -->|HTTPS| B
     B -->|TCP/IP| C
     B -->|HTTPS| D
+```
