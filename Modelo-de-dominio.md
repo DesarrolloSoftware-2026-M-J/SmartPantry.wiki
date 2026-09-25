@@ -109,8 +109,6 @@ classDiagram
   * *CU04:* buscar detalles y catálogos de productos (integración con servicios externos).
 * **Límites del Sistema (Contexto):** el sistema encapsula la lógica de negocio interna para la administración de stock doméstico, estableciendo un límite claro frente a la interfaz de usuario y frente a fuentes de datos externas (como APIs de códigos de barra).
 
----
-
 ## Glosario del Dominio
 
 | Término | Definición Conceptual |
