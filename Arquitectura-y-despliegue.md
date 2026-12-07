@@ -27,14 +27,14 @@ flowchart TD
     
     %% Infraestructura Externa y Base de Datos
     DB[(Base de Datos SQL Server)]
-    OFF[Open Food Facts API v3]
+    OFF[Open Food Facts<br/>API v3 y Search-a-licious]
 
     %% Relaciones y dependencias
     UI -->|Peticiones HTTPS| API
     API -->|Delega casos de uso a| APP
     API -.->|Configura dependencias de| EF
     APP -->|Usa reglas e interfaces de| DOM
-    APP -->|Consulta datos| OFF
+    API -->|Cliente HTTP que implementa IExternalProductCatalogClient| OFF
     EF -->|Implementa repositorios de| DOM
     EF -->|Lee y Escribe en| DB
 ```
@@ -56,7 +56,7 @@ flowchart LR
     end
 
     subgraph Externo
-        D[Open Food Facts API v3]
+        D[Open Food Facts<br/>API v3 y Search-a-licious]
     end
 
     A -->|HTTPS| B
