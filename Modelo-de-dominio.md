@@ -8,6 +8,8 @@
 6. Escribir una nota privada sobre un ítem de la despensa.
 7. Procesar vencimientos periódicamente, sin duplicar advertencias (RF-15).
 8. Consultar las métricas de la integración externa (solo administrador).
+9. Cargar perfiles de integrantes del hogar con sus propias restricciones y ver las alertas por perfil.
+10. Consumir parte o la totalidad de un ítem y ver qué lote conviene usar primero (FEFO).
  
 # Diagrama UML de clases conceptual
  
@@ -41,6 +43,7 @@ classDiagram
             +String Unit opcional
             +DateOnly ExpirationDate opcional
             +String Note opcional
+            +DateTime ConsumedAt opcional
         }
     }
  
@@ -76,6 +79,16 @@ classDiagram
             +DateTime CreationTime
         }
     }
+    namespace HouseholdMemberAggregate {
+        class HouseholdMember {
+            <<AggregateRoot>>
+            +Guid Id
+            +Guid OwnerId
+            +String Name
+            +List~String~ Allergens
+            +List~String~ Ingredients
+        }
+    }
  
     class PreferenceAlertRules {
         <<DomainService>>
@@ -84,6 +97,9 @@ classDiagram
         <<DomainService>>
     }
  
+     class FefoRules {
+        <<DomainService>>
+    }
     class PantryItemAppService {
         <<ApplicationService>>
     }
@@ -103,6 +119,12 @@ classDiagram
         <<ApplicationService>>
     }
  
+    class HouseholdMemberAppService {
+        <<ApplicationService>>
+    }
+    class HouseholdMemberRepository {
+        <<Repository>>
+    }
     class ProductRepository {
         <<Repository>>
     }
@@ -127,6 +149,7 @@ Reglas de dominio que no pertenecen a una sola entidad:
  
 * `PreferenceAlertRules` compara lo que informa un `Product` con lo que vigila una `UserPreference`.
 * `ExpirationRules` calcula los días restantes y si un `PantryItem` está próximo a vencer (umbral de 3 días, "hoy" en hora de Argentina, UTC-3).
+* `FefoRules` decide qué lote de un mismo producto conviene usar primero.
  
 # Invariantes del dominio
  
@@ -143,7 +166,10 @@ Reglas de dominio que no pertenecen a una sola entidad:
 11. El registro de llamadas externas guarda solo el tipo, la duración, el resultado y la fecha; nunca la respuesta completa ni datos de autenticación.
 12. Solo el administrador puede crear, editar o borrar productos globales (permiso `ManageProducts`); el usuario común guarda productos únicamente mediante el servicio de guardado, que recibe solo el código de barras.
 13. Solo quien tiene el permiso `ViewMetrics` (el administrador) puede consultar las métricas de la integración.
- 
+14. Cada usuario puede tener hasta 8 integrantes de hogar, con nombre de 1 a 40 caracteres, único por usuario sin distinguir mayúsculas. Un integrante ajeno responde 404.
+15. Consumir una cantidad menor a la que queda la descuenta y el ítem sigue activo; consumir exactamente lo que queda lo pasa a consumido y registra `ConsumedAt` (UTC). Consumir más de lo que queda o un ítem ya consumido es un error, y un ítem sin cantidad solo se consume completo. Una entrada inválida no deja cambios parciales.
+16. Solo se marca "usá este primero" en los ítems activos con fecha del mismo producto cuando hay 2 o más lotes: el de vencimiento más cercano. Es informativo y no cambia el orden ni las alertas.
+
 # Actores y límites del sistema
  
 * **Usuario:** administra su despensa, configura sus preferencias, escribe notas y consulta sus advertencias y próximos vencimientos.
@@ -178,6 +204,7 @@ Reglas de dominio que no pertenecen a una sola entidad:
 | **Application Service** | Componente que coordina un caso de uso sin contener reglas de negocio. |
 | **Domain Service** | Regla de dominio que no pertenece naturalmente a una sola entidad. |
 | **Invariante** | Regla que debe cumplirse siempre dentro de un aggregate. |
+| **HouseholdMember** | Integrante del hogar con su propia lista de alérgenos e ingredientes a vigilar. Pertenece a un único usuario. |
  
 # Vencimientos y advertencias (RF-15)
  
@@ -189,7 +216,7 @@ Reglas de dominio que no pertenecen a una sola entidad:
 ## Reglas
  
 * **Umbral:** 3 días, inclusive.
-* **Días restantes:** fecha de vencimiento menos la fecha de hoy. "Hoy" se toma en **UTC**, con el mismo criterio en código y pruebas. Como Argentina está en UTC-3, desde las 21:00 locales el sistema ya considera el día siguiente.
+* **Días restantes:** fecha de vencimiento menos la fecha de hoy. "Hoy" se calcula en **hora de Argentina (UTC-3)** con `ExpirationRules.Today()`, el mismo criterio que usan la despensa, el worker y las pruebas. Un ítem que vence hoy figura como "Vence hoy" hasta las 24:00 locales. La zona es fija y no se configura por usuario.
  
 | Situación del ítem | Resultado |
 | :--- | :--- |
@@ -220,3 +247,5 @@ Reglas de dominio que no pertenecen a una sola entidad:
 * Nunca se dice "seguro" con datos faltantes. La advertencia es informativa: no es un diagnóstico ni un consejo médico.
 * Los alérgenos se comparan como etiquetas de Open Food Facts (por ejemplo `en:milk`). Los ingredientes se comparan por palabras completas, sin distinguir mayúsculas ni acentos.
 * No se guardan, así que no pueden duplicarse. Solo se usan las preferencias del usuario actual.
+* **Diccionario es↔en:** al comparar, cada ingrediente vigilado se expande con sus equivalentes en español e inglés, en singular y plural (`IngredientDictionary`, en `Domain.Shared`). Se aplica al comparar y no al guardar, y lo que no está en el diccionario se compara como antes. Los ingredientes se comparan solo con la lista de ingredientes del producto, no con sus alérgenos.
+* **Perfiles de hogar:** cada integrante pasa por la misma regla (`PreferenceAlertRules`). La alerta dice "Lucas: contiene Gluten" y nunca "apto". Un perfil que no vigila nada no genera línea.
