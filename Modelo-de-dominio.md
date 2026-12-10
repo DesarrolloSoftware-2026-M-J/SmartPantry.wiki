@@ -126,7 +126,7 @@ classDiagram
 Reglas de dominio que no pertenecen a una sola entidad:
  
 * `PreferenceAlertRules` compara lo que informa un `Product` con lo que vigila una `UserPreference`.
-* `ExpirationRules` calcula los días restantes y si un `PantryItem` está próximo a vencer (umbral de 3 días, "hoy" en UTC).
+* `ExpirationRules` calcula los días restantes y si un `PantryItem` está próximo a vencer (umbral de 3 días, "hoy" en hora de Argentina, UTC-3).
  
 # Invariantes del dominio
  
