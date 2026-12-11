@@ -41,7 +41,7 @@ Interpretaciones y adaptaciones respecto de la especificación funcional, con el
 
 | Decisión | Motivo |
 |---|---|
-| Los tests de los AppServices se escriben en `Application.Tests` y se ejecutan desde `EntityFrameworkCore.Tests` (SQLite en memoria). La cobertura se mide sobre `Domain`, `Domain.Shared` y `Application`, consolidando los informes de los tres proyectos de test. Resultado: 98,2 % de líneas. | Estructura de tests de la plantilla de ABP. `Domain.Shared` se incluye porque contiene reglas de dominio. |
+| Los tests de los AppServices se escriben en `Application.Tests` y se ejecutan desde `EntityFrameworkCore.Tests` (SQLite en memoria). La cobertura se mide sobre `Domain` y `Application`, consolidando los informes de los tres proyectos de test sin promediar porcentajes. Resultado (11/12/2026): 97,97 % de líneas (435 de 444). El RF-15 se prueba también ejecutando el worker dos veces, además del processor. | Es la estructura de tests de la plantilla de ABP. El alcance de la cobertura (`Domain` y `Application`) es el que fija la guía de continuidad. |Estructura de tests de la plantilla de ABP. `Domain.Shared` se incluye porque contiene reglas de dominio. |
 | La suite usa `AddAlwaysAllowAuthorization`. El rechazo del acceso anónimo se prueba en `AnonymousAccessTests` con un módulo que restaura la autorización real de ABP. | Probar un rechazo real sin cambiar el resto de la suite. |
 
 ## Configuración
